@@ -141,3 +141,56 @@ def node_flux(Phi, g, var, i, j):
             q += g[jj, ii] + Phi[jj, ii]
     return q
 
+def ContourField(X,Y,m):
+    Y20p = np.roll(Y,-m);Y20m = np.roll(Y,m)
+    X20p = np.roll(X,-m);X20m= np.roll(X,m)
+    dX = 0.5*(X20p-X20m); dY = 0.5*(Y20p-Y20m)
+    dS = np.hypot(dX,dY)
+
+    tx,ty = dX/dS, dY/dS
+
+
+    Yp = np.roll(Y,-1)
+    Xp = np.roll(X,-1)
+    
+    ds = np.abs((Xp-X)*tx+(Yp-Y)*ty)
+
+    return tx,ty,ty,-tx,ds
+
+# def smooth_closed_contour(pts, N_eval=2000, cell_tol=1.2):
+#     """
+#     Ajusta un B-spline periódico suavizado eliminando el ruido de escalonado de malla.
+#     cell_tol: tolerancia de suavizado en unidades de tamaño de celda (1.0 - 1.5 filtra el staircase).
+#     """
+#     pts = np.asarray(pts)
+#     if np.allclose(pts[0], pts[-1]):
+#         pts = pts[:-1]
+
+#     # Eliminar puntos duplicados consecutivos si los hubiera
+#     keep = np.hypot(np.diff(pts[:, 0], append=pts[0, 0]),
+#                     np.diff(pts[:, 1], append=pts[0, 1])) > 1e-12
+#     pts = pts[keep]
+
+#     h_est = np.median(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])))
+#     smooth_factor = len(pts) * (cell_tol * h_est)**2
+
+#     tck, _ = splprep([pts[:, 0], pts[:, 1]], s=smooth_factor, k=3, per=True)
+
+#     u = np.linspace(0.0, 1.0, N_eval, endpoint=False)
+#     du = 1.0 / N_eval
+
+#     x, y = splev(u, tck, der=0)
+#     dx_du, dy_du = splev(u, tck, der=1)
+
+#     speed = np.hypot(dx_du, dy_du)
+#     ds = speed * du
+#     nx =  dy_du / speed
+#     ny = -dx_du / speed
+
+#     if np.mean((x - x.mean()) * nx + (y - y.mean()) * ny) < 0:
+#         nx, ny = -nx, -ny
+
+#     return np.column_stack([x, y]), np.column_stack([nx, ny]), ds
+    
+
+

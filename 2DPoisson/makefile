@@ -36,11 +36,11 @@ R2BINS= ReadPhiData.o gcontr.o ModulePlots.o lszeic.o
 
 a.out: Kinds.o $(RBINS)
 	$(LINK) Kinds.o $(RBINS) -o $@
-	./a.out < Gitterfuellung
+#	./a.out < Gitterfuellung
 
 b.out: Kinds.o $(R2BINS)
 	$(LINK) Kinds.o $(R2BINS) -o $@
-	./b.out < PhiData
+#	./b.out < PhiData
 
 # Dependencies:
 ReadInputDataAndSolve.o: Multigrid.o ModulePlots.o

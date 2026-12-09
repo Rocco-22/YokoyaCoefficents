@@ -1,0 +1,150 @@
+ESTRUCTURA GENERAL DE main.py
+=============================
+
+Esto es un esqueleto con las convenciones usuales de un script de Python.
+Las funciones están vacías (con "..."): la idea es que las completes vos.
+Los comentarios con "#" explican cada convención.
+
+-------------------------------------------------------------------------------
+
+"""
+main.py — Pipeline para calcular los factores de Yokoya.
+
+Para cada malla (salida de GdfidL) y cada rs:
+  1. prepara una carpeta de corrida (symlinks de la malla + SourceData)
+  2. corre a.out ahí
+  3. calcula los coeficientes con YokoyaCoefficients.py
+  4. junta todo en results.csv
+
+Uso:
+    python main.py
+"""
+# ^ Docstring del módulo: lo primero del archivo. Dice qué hace el script
+#   y cómo se usa. Lo muestran help() y los editores.
+
+
+# ---------------------------------------------------------------------------
+# 1. IMPORTS
+#    Convención (PEP 8): en tres grupos, separados por una línea en blanco:
+#      a) librería estándar  b) paquetes de terceros  c) tus módulos
+# ---------------------------------------------------------------------------
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import YokoyaCoefficients as yc
+
+
+# ---------------------------------------------------------------------------
+# 2. CONFIGURACIÓN / CONSTANTES
+#    En MAYÚSCULAS. Todo lo que cambiás entre corridas va acá arriba, así
+#    no tenés que buscar números sueltos dentro de las funciones.
+# ---------------------------------------------------------------------------
+HERE = Path(__file__).resolve().parent      # carpeta donde está main.py
+#   ^ Con esto las rutas no dependen de desde dónde ejecutes el script.
+
+EXE      = HERE.parent / "2DPoisson" / "a.out"   # un solo binario
+MESH_DIR = HERE / "meshes"
+RUNS_DIR = HERE / "runs"
+RESULTS  = HERE / "results.csv"
+
+MESHES  = ["circ20_h50um"]                       # nombres de carpetas en meshes/
+RS_LIST = [(0.0, 0.0), (0.0, 1e-3), (0.0, 2e-3)] # en metros
+
+M_STENCIL = 20               # ancho del stencil para la tangente
+DEPTHS    = range(3, 9)      # profundidades (en h) para extrapolar
+
+MESH_FILES = ["Gitterfuellung", "EpsData", "ChargeData"]
+
+
+# ---------------------------------------------------------------------------
+# 3. FUNCIONES
+#    Nombres en minúscula_con_guiones_bajos. Cada una hace UNA cosa,
+#    recibe lo que necesita como argumento y devuelve un resultado
+#    (no usa variables globales salvo las constantes de arriba).
+# ---------------------------------------------------------------------------
+
+def run_name(rs):
+    """Nombre de carpeta reproducible para un rs dado (en metros)."""
+    ...
+    # ej: f"rs_{xs*1e3:+.3f}_{ys*1e3:+.3f}mm"
+
+
+def prepare_run(mesh_dir, rs):
+    """Crea la carpeta de corrida, linkea los archivos de malla y escribe
+    SourceData. Devuelve la ruta (Path) de la carpeta."""
+    ...
+    # - run_dir.mkdir(parents=True, exist_ok=True)
+    # - para cada archivo de MESH_FILES: (run_dir / f).symlink_to(mesh_dir / f)
+    #   (solo si no existe ya)
+    # - escribir SourceData con xs, ys
+
+
+def solve(run_dir):
+    """Corre a.out en run_dir, salvo que PhiData ya esté al día.
+    Borra los .mtv al terminar."""
+    ...
+    # - saltear si PhiData existe y es más nuevo que SourceData
+    #   (comparar .stat().st_mtime)
+    # - subprocess.run([str(EXE)], cwd=run_dir, check=True)
+    # - borrar Material.mtv y Potential.mtv
+
+
+def analyze(run_dir, mesh, rs):
+    """Lee PhiData, calcula los coeficientes y guarda result.json.
+    Devuelve un dict con los resultados."""
+    ...
+    # - Phi = yc.ReadPhi(run_dir / "PhiData")
+    # - calcular Y_long (y lo que venga después)
+    # - armar dict con: mesh, rs, h, M_STENCIL, DEPTHS, resultados,
+    #   valor exacto (1+q²)/(1-q²) para el círculo
+    # - json.dump(...) a run_dir / "result.json"
+
+
+# ---------------------------------------------------------------------------
+# 4. FUNCIÓN main()
+#    Es el "programa principal": arma el flujo usando las funciones de
+#    arriba. Por convención se llama main().
+# ---------------------------------------------------------------------------
+
+def main():
+    rows = []
+    for mesh_name in MESHES:
+        mesh_dir = MESH_DIR / mesh_name
+        mesh = ...            # cargar la geometría UNA vez por malla
+                              # (ReadGrid, NodeMasks, WallLoops, ContourField)
+        for rs in RS_LIST:
+            run_dir = prepare_run(mesh_dir, rs)
+            solve(run_dir)
+            rows.append(analyze(run_dir, mesh, rs))
+
+    pd.DataFrame(rows).to_csv(RESULTS, index=False)
+    print(f"Listo: {len(rows)} corridas -> {RESULTS}")
+
+
+# ---------------------------------------------------------------------------
+# 5. EL "if __name__ == '__main__'"
+# ---------------------------------------------------------------------------
+if __name__ == "__main__":
+    main()
+
+# Qué es esto:
+#   Python le pone a cada archivo una variable __name__.
+#     - Si lo EJECUTÁS (python main.py), __name__ vale "__main__".
+#     - Si lo IMPORTÁS desde otro lado (import main), __name__ vale "main".
+#   Entonces este if significa: "corré main() solo si me ejecutaron
+#   directamente, no si me importaron".
+#
+# Para qué sirve:
+#   Podés hacer en el notebook
+#       import main
+#       main.analyze(...)
+#   y usar una función suelta sin que se dispare todo el barrido.
+#   Sin el if, el import correría main() entero (todas las corridas).
+#
+# Mismo motivo por el que YokoyaCoefficients.py NO debería tener código
+# suelto fuera de funciones (prints, plots, cálculos): se ejecutaría cada
+# vez que hacés "import YokoyaCoefficients".
