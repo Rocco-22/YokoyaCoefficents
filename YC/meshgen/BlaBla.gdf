@@ -2,11 +2,11 @@ define(FILE, CircularPipeGFTest)
 define(INF, 100000)
 
 define(SIGMA, 5e-3)
-define(STPSZE, eval(SIGMA/100)))
+define(STPSZE, H)
 define(TRAILER, eval(200*SIGMA))
 define(OFFSET,0e-3)
 
-define(RAD,20e-3)
+define(RAD,A)
 
 define(XLOW, eval(-1.05*RAD))            define(XHIGH, eval(1.05*RAD))
 define(YLOW, eval(-1.05*RAD))            define(YHIGH, eval(1.05*RAD) )
@@ -51,8 +51,8 @@ origin = (0,0,eval(-10*STPSZE))
 direction = (0,0,1)
 doit
 #################################################################
--volumeplot
-doit
+#-volumeplot
+#doit
 #################################################################
 # Wake-Parameters..
 

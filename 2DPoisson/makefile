@@ -40,7 +40,7 @@ a.out: Kinds.o $(RBINS)
 
 b.out: Kinds.o $(R2BINS)
 	$(LINK) Kinds.o $(R2BINS) -o $@
-#	./b.out < PhiData
+#x	./b.out < PhiData
 
 # Dependencies:
 ReadInputDataAndSolve.o: Multigrid.o ModulePlots.o

@@ -23,10 +23,11 @@ def ReadPhi(PhiData):
     ix = 2
     iy = ix + Nx + 1
     ip = iy + Ny + 1 + 6
-    X = np.array([float(x.split()[0]) for x in L[ix:ix+Nx+1]]) 
-    Y = np.array([float(x.split()[0]) for x in L[iy:iy+Ny+1]])
+    #X = np.array([float(x.split()[0]) for x in L[ix:ix+Nx+1]]) 
+    #Y = np.array([float(x.split()[0]) for x in L[iy:iy+Ny+1]])
     Phi = np.array([float(x.split()[0]) for x in L[ip:ip+(Nx+1)*(Ny+1)]]).reshape(Ny+1,Nx+1)
-    return X,Y,Phi
+    #return X,Y,Phi
+    return Phi
 
 def ReadGrid(grid_file, eps_file):
     """
@@ -93,7 +94,7 @@ def _diff(P, dp, h, axis):
     return d
  
 def gradient(Phi, deep, h):
-    
+
     """One-sided/central differences that never use a deep-metal node."""
     return _diff(Phi, deep, h, 1), _diff(Phi, deep, h, 0)     # dPhi/dx, dPhi/dy
 
@@ -131,15 +132,15 @@ def WallLoops(Metal):
         loops.append(np.array(loop))
     return loops
 
-def node_flux(Phi, g, var, i, j):
-    """Flux of G = g + Phi through wall vertex (i, j): the sum of G over its variable neighbours."""
-    ny, nx = var.shape
-    q = 0.0
-    for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        ii, jj = i + di, j + dj
-        if 0 <= ii < nx and 0 <= jj < ny and var[jj, ii]:
-            q += g[jj, ii] + Phi[jj, ii]
-    return q
+# def node_flux(Phi, g, var, i, j):
+#     """Flux of G = g + Phi through wall vertex (i, j): the sum of G over its variable neighbours."""
+#     ny, nx = var.shape
+#     q = 0.0
+#     for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+#         ii, jj = i + di, j + dj
+#         if 0 <= ii < nx and 0 <= jj < ny and var[jj, ii]:
+#             q += g[jj, ii] + Phi[jj, ii]
+#     return q
 
 def ContourField(X,Y,m):
     Y20p = np.roll(Y,-m);Y20m = np.roll(Y,m)
@@ -155,7 +156,7 @@ def ContourField(X,Y,m):
     
     ds = np.abs((Xp-X)*tx+(Yp-Y)*ty)
 
-    return tx,ty,ty,-tx,ds
+    return ty,-tx,ds
 
 # def smooth_closed_contour(pts, N_eval=2000, cell_tol=1.2):
 #     """

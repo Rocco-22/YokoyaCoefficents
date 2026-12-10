@@ -2,7 +2,7 @@ define(FILE, CircularPipeGFTest)
 define(INF, 100000)
 
 define(SIGMA, 5e-3)
-define(STPSZE, eval(SIGMA/100)))
+define(STPSZE, eval(SIGMA/100))
 define(TRAILER, eval(200*SIGMA))
 define(OFFSET,0e-3)
 

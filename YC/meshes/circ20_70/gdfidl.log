@@ -1,0 +1,225 @@
+ System is Linux-x86_64
+ Version is 260219
+ /software/gd1/Linux-x86_64/gd1-260219
+ 101116104048
+ 
+ ### I am defining: "@version" to Value: "260219"
+ 
+ ### I am defining: "@pi" to Value: "3.14159265358979323846264338327950"
+ 
+ ### I am defining: "@clight" to Value: "299792458"
+ 
+ ### I am defining: "INF" to Value: "1e30"
+ 
+ ### I am defining: "BIG" to Value: "1e30"
+ 
+ ### I am defining: "A" to Value: "20e-3"
+ 
+ ### I am defining: "H" to Value: "70e-6"
+ CPUInfo: Swaps-Line: "/dev/dm-1 partition 5242876 1197976 -2"
+ CPUInfo: SwapSize:            5368705024
+ CPUInfo: MeM-Line: "MemTotal: 7855576 kB"
+ CPUInfo: RAMSize:            8044109824
+ /sys/devices/system/node/node0/cpulist: 0-7
+ /sys/devices/system/node/node0/distance: 10
+  CPUInfo: Distance: 10
+ 
+ CPUInfo: Analysis of "/proc/cpuinfo" gives:
+ CPUInfo: CoreID(1:8)  :    0   0   0   0   0   0   0   0
+ CPUInfo: PhysID(1:8)  :    0   1   2   3   4   5   6   7
+ CPUInfo: Number of Cores           :   8
+ CPUInfo: Number of Sockets         :   8
+ CPUInfo: Number of Gangs per Socket:   1
+ CPUInfo: iCoreToNode(1:8):      0   0   0   0   0   0   0   0
+ CPUInfo: The Gangsters of the 1.st Gang are:    0   1   2   3   4   5   6
+                                                 7
+ CPUInfo: nGangs, nGangsS:           1           8
+ # VshzpnIb 260219
+ ##################
+ # Start Date : 10/12/2026
+ # Start Time : 13:10:22
+ ##################
+ I was compiled on Tue Mar  3 20:20:32 GMT 2026 on Host wb027c
+ This Host is: claaccelerators02
+ 
+ ### I am defining: "@nodes" to Value: "1"
+ GeneralEditor: nGangs:           1
+ ##############################################################################
+ # Flags: nomenu, prompt, message,                                            #
+ ##############################################################################
+ # gdfidl (64) (V 4.3) (compiled Tue Mar  3 20:20:32 GMT 2026 on Host wb027c) #
+ #  VshzpnIb 260219                                                           #
+ ##############################################################################
+ # -general        -- Output File, Annotations.                               #
+ # -mesh           -- Bounding Box, Spacing, fixed Meshplanes,                #
+ #                 -- Boundary Conditions.                                    #
+ # -material       -- Material Properties.                                    #
+ # -lgeometry      -- Load a previously used Geometry.                        #
+ # ***** Geometric primitives ****                                            #
+ # -brick          -- Simple rectangular Brick.                               #
+ # -gccylinder     -- Circular Cylinder in general Direction.                 #
+ # -ggcylinder     -- General Cylinder in general Direction.                  #
+ # -gbor           -- Body of Revolution in general Direction.                #
+ # -stlfile        -- CAD Import via STL-File.                                #
+ # -geofunction    -- Analytic Function.                                      #
+ # -transform      -- Rotations etc                                           #
+ #     ( -translate, -rotate )                                                #
+ # ***** Solver Sections ****                                                 #
+ #  -eigenvalues   -- Resonant Fields                                         #
+ #     ( -ports, -linitialfields )                                            #
+ #  -fdtd          -- Time dependent Fields                                   #
+ #     (-time, -ports, -pexcitation, -lcharges, -voltages, -dipole, -clouds   #
+ #      -storefieldsat, -linitialfields, -fexport, -fmonitor, -smonitor       #
+ #      -pmonitor, -windowwake, -decaytime )                                  #
+ #  -magnetostatic -- Magnetostatic Fields (rudimentary)                      #
+ #     ( -lcurrent )                                                          #
+ # *******                                                                    #
+ #  -volumeplot    -- Displays Mesh Filling.                                  #
+ #  -cutplot       -- Displays Mesh Filling in a single Plane                 #
+ # ***** Miscellanea ******                                                   #
+ #  -debug         -- Specify Debug Levels                                    #
+ #                                                                            #
+ ##############################################################################
+ # ?, end, help, __mdoit, __hwinfo                                            #
+ ##############################################################################
+ ## I did not find a Profile "./gdfidl.solver-profile".
+ ## This is not an Error.
+ gd1>  
+ ### I am defining: "FILE" to Value: "CircularPipeGFTest"
+
+ # was: "define(FILE, CircularPipeGFTest)"
+ gd1>  
+ ### I am redefining: "INF" to Value: "100000"
+
+ # was: "define(INF, 100000)"
+ gd1> 
+ gd1>  
+ ### I am defining: "SIGMA" to Value: "5.0e-3"
+
+ # was: "define(SIGMA, 5e-3)"
+ gd1>  
+ ### I am defining: "STPSZE" to Value: "70.0e-6"
+
+ # was: "define(STPSZE, H)"
+ gd1>  
+ ### I am defining: "TRAILER" to Value: "1"
+
+ # was: "define(TRAILER, eval(200*SIGMA))"
+ gd1>  
+ ### I am defining: "OFFSET" to Value: "0"
+
+ # was: "define(OFFSET,0e-3)"
+ gd1> 
+ gd1>  
+ ### I am defining: "RAD" to Value: "20.0e-3"
+
+ # was: "define(RAD,A)"
+ gd1> 
+ gd1>  
+ ### I am defining: "XLOW" to Value: "-21.0e-3"
+ 
+ ### I am defining: "XHIGH" to Value: "21.0e-3"
+
+ # was: "define(XLOW, eval(-1.05*RAD))            define(XHIGH, eval(1.05*RAD))"
+ gd1>  
+ ### I am defining: "YLOW" to Value: "-21.0e-3"
+ 
+ ### I am defining: "YHIGH" to Value: "21.0e-3"
+
+ # was: "define(YLOW, eval(-1.05*RAD))            define(YHIGH, eval(1.05*RAD) )"
+ gd1>  
+ ### I am defining: "ZLOW" to Value: "-73.5e-6"
+ 
+ ### I am defining: "ZHIGH" to Value: "73.5e-6"
+
+ # was: "define(ZLOW, eval(-1.05*STPSZE))           define(ZHIGH, eval(1.05*STPSZE))"
+ gd1> 
+ gd1> 
+ gd1> ###############################################################
+ gd1> -general
+ general>    outfile= /home/rmercadante/tmp/CircularPipeGFTest
+ # was: "   outfile= /home/rmercadante/tmp/FILE"
+ general>    scratch= /tmp/rmercadante-pvm-scratch-CircularPipeGFTest
+ # was: "   scratch= /tmp/rmercadante-pvm-scratch-FILE"
+ general>    text()= stpsze= 70.0e-6, CircularPipeGFTest
+ # was: "   text()= stpsze= STPSZE, FILE"
+ general>    text()= sigma= 5.0e-3, sigma/stpsze= 71.42857143
+ # was: "   text()= sigma= SIGMA, sigma/stpsze= eval(SIGMA/STPSZE)"
+ general>    text()= charge=CHARGE, RDV
+ general>    text()= offset=0
+ # was: "   text()= offset=OFFSET	"
+ general> return
+ 
+ ### I am defining: "@nrofthreads" to Value: "8"
+ gd1> ##############################################################
+ gd1> -mesh
+ mesh>  pxlow=-21.0e-3,  pxhigh=21.0e-3      #xlow, xhigh
+ # was: " pxlow=XLOW,  pxhigh=XHIGH      #xlow, xhigh"
+ mesh>  pylow=-21.0e-3,  pyhigh=21.0e-3      #ylow, yhigh
+ # was: " pylow=YLOW,  pyhigh=YHIGH      #ylow, yhigh"
+ mesh>  pzlow=-73.5e-6,  pzhigh=73.5e-6      #zlow, zhigh
+ # was: " pzlow=ZLOW,  pzhigh=ZHIGH      #zlow, zhigh"
+ mesh>  cxlow=el,     cxhigh=el        #xboundary
+ mesh>  cylow=el,     cyhigh=el        #yboundary
+ mesh>  czlow=el,     czhigh=el        #zboundary
+ mesh> 
+ mesh>  spacing=70.0e-6
+ # was: " spacing=eval(STPSZE)"
+ mesh> #########################################################################
+ mesh> -material
+ material>  material = 4, type=electric
+ material> -brick
+ brick>   material=4
+ brick>      volume= (-100000,100000, -100000,100000, -100000,100000)
+ # was: "     volume= (-INF,INF, -INF,INF, -INF,INF)"
+ brick>   doit
+ brick> ################################################################
+ brick> -gccylinder
+ gccylinder> 
+ gccylinder> material = 0
+ gccylinder> whichcells = all
+ gccylinder> 
+ gccylinder> radius = 20.0e-3
+ # was: "radius = RAD"
+ gccylinder> length = 1.4e-3
+ # was: "length = eval(20*STPSZE)"
+ gccylinder> origin = (0,0,-700.0e-6)
+ # was: "origin = (0,0,eval(-10*STPSZE))"
+ gccylinder> direction = (0,0,1)
+ gccylinder> doit
+ gccylinder> #################################################################
+ gccylinder> #-volumeplot
+ gccylinder> #doit
+ gccylinder> #################################################################
+ gccylinder> # Wake-Parameters..
+ gccylinder> 
+ gccylinder> -fdtd
+ -fdtd>   -ports
+ -ports>     name    = lower_end, plane=zlow,   modes=1, npml=20, doit
+ -ports>     name    = upper_end, plane=zhigh,  modes=1, npml=20, doit
+ -ports> 
+ -ports> 
+ -ports> -lcharge
+ lcharges>     xpos    = 0
+ # was: "    xpos    = eval(OFFSET)"
+ lcharges>     ypos    = 0
+ lcharges>     charge  = 1e-12
+ lcharges>     sigma   = 5.0e-3
+ # was: "    sigma   = SIGMA"
+ lcharges>     shigh   = 1
+ # was: "    shigh   = eval(TRAILER)"
+ lcharges>     ds      = auto
+ lcharges>     showdata= no
+ lcharges> return
+ -fdtd> 
+ -fdtd>  -base, __mdoit, end
+ # I am generating the mesh.
+ # I am checking the Mesh Settings.
+ #++ : Section -mesh: "xminspacing is undefined".
+ #++ : I will use "xspacing/10" instead.
+ #++ : Section -mesh: "yminspacing is undefined".
+ #++ : I will use "yspacing/10" instead.
+ #++ : Section -mesh: "zminspacing is undefined".
+ #++ : I will use "zspacing/10" instead.
+ stop "end" found
+ rc:   0
