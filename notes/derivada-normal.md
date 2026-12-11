@@ -42,8 +42,12 @@ porque G_D es suave lejos de la fuente y la extrapolación es casi lineal.
 
 ## Pendiente
 
-- Llevarlo a `YokoyaCoefficients.py` como una función, por ejemplo
-  `NormalDerivative(phi, mesh, rs, depths=range(3, 9))`, que devuelva D_k.
+- ~~Llevarlo a la librería~~. Hecho el 2026-12-11:
+  `NormalDerivative(phi, deep, x, y, x_s, y_s, nx, ny, rs, depths=range(3, 9),
+  abscissa='nominal', samples=False)` en `YokoyaCoefficients.py`. Reproduce
+  Y_long = 0.99639 e Y_dip = 1.00007 en circ20_50. Con `abscissa='real'` (la
+  profundidad real del nodo redondeado) da 0.99574 y 0.99941: no mejora.
+  La dispersión de D(0) a lo largo de la pared es std = 0.17, ~2 % de |D|.
 - Estudiar la sensibilidad a `depths` y a m, y la convergencia con h (h, h/2, h/4).
 - Hay un script de referencia en el scratchpad (`ydip_check.py`), pero el scratchpad
   puede borrarse: lo que vale es la descripción de arriba.

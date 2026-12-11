@@ -49,5 +49,5 @@ rs con un solo `python main.py`. GdfidL queda afuera; ver `meshgen.md`.
 
 1. Terminar `analyze_potential`: D completo, `Dn.npy` y `return`.
 2. Escribir `combine` y `main()`.
-3. Pasar a la librería la función que calcula D extrapolando desde adentro.
+3. ~~Pasar la extrapolación a la librería~~: `yc.NormalDerivative` (2026-12-11). Falta usarla en `analyze_potential`.
 4. Estudio de convergencia en h con varias mallas (Richardson).
