@@ -89,7 +89,13 @@ def _diff(P, dp, h, axis):
         np.where(lo, (P - Pm) / h, 0.0)))
     d[dp] = 0.0
     return d
- 
+
+def _fit0(d,F):
+    dm = d.mean(axis=1, keepdims=True)
+    Fm = F.mean(axis=1, keepdims=True)
+    B = ((d - dm)*(F - Fm)).sum(axis=1) / ((d - dm)**2).sum(axis=1)
+    return Fm[:, 0] - B*dm[:, 0]
+
 def gradient(Phi, deep, h):
 
     """One-sided/central differences that never use a deep-metal node."""
@@ -145,26 +151,11 @@ def ContourField(X,Y,m):
 
     return ty,-tx,ds
 
-def NormalDerivative(phi, deep, x, y, x_s, y_s, nx, ny, rs,
-                     depths=range(3, 9), abscissa='nominal', samples=False):
-    """
-    D_k = dG_D/dn at the wall nodes, extrapolated from inside the vacuum
-    (notes/derivada-normal.md). G_D = g_s + phi1.
+def ExtrapolateDerivative(dPhi, deep, x, y, x_s, y_s, nx, ny,
+                     depths=range(3, 9)):
 
-    phi, deep : PhiData [j, i] and the deep-metal mask (NodeMasks).
-    x, y      : node coordinates (Xp[:-1], Yp[:-1]); uniform step h.
-    x_s, y_s  : wall node coordinates; nx, ny: outward normal (ContourField).
-    rs        : source position (xs, ys) in meters.
-    depths    : sampling depths in units of h, p = r_k - j*h*n_k.
-    abscissa  : 'nominal' fits D against j*h;
-                'real' fits against the true depth of the snapped node,
-                d = (r_k - r_node) . n_k.
-    samples   : if True also return (Dj, d), both of shape (K, J).
-
-    Returns D (K,), the value of the straight-line fit at d = 0.
-    """
     h = x[1] - x[0]
-    dpx, dpy = gradient(phi, deep, h)
+    dphi_dx, dphi_dy = dPhi
 
     j = np.asarray(depths, float)[None, :]               # (1, J)
     nxk, nyk = nx[:, None], ny[:, None]                  # (K, 1)
@@ -179,26 +170,22 @@ def NormalDerivative(phi, deep, x, y, x_s, y_s, nx, ny, rs,
     if np.any(deep[jj, ii]):
         raise ValueError("sampling point in deep metal: reduce depths")
 
-    xn, yn = x[ii], y[jj]
-    dgx, dgy = dG(xn, yn, rs)                            # = -grad g_s
-    Dj = nxk*(dpx[jj, ii] - dgx) + nyk*(dpy[jj, ii] - dgy)
-
-    if abscissa == 'nominal':
-        d = np.broadcast_to(j*h, Dj.shape)
-    elif abscissa == 'real':
-        d = (x_s[:, None] - xn)*nxk + (y_s[:, None] - yn)*nyk
-    else:
-        raise ValueError("abscissa must be 'nominal' or 'real'")
-
+    xn, yn = x[ii], y[jj]                    
+    dpxj = dphi_dx[jj, ii]
+    dpyj = dphi_dy[jj, ii]
+    d = (x_s[:, None] - xn)*nxk + (y_s[:, None] - yn)*nyk
+    
     # least squares D = A + B d, row by row; D_k = A
-    dm = d.mean(axis=1, keepdims=True)
-    Dm = Dj.mean(axis=1, keepdims=True)
-    B = ((d - dm)*(Dj - Dm)).sum(axis=1) / ((d - dm)**2).sum(axis=1)
-    D = Dm[:, 0] - B*dm[:, 0]
+    dphi_dx_s = _fit0(d,dpxj)
+    dphi_dy_s = _fit0(d,dpyj)
 
-    if samples:
-        return D, Dj, d
-    return D
+    return dphi_dx_s, dphi_dy_s
+
+def Y_dip(v,v0,a):
+    assert v.mesh is v0.mesh
+    return np.pi*a**3/np.dot(v.rs,v.rs) * np.sum((v.D-v0.D)**2 * v.mesh.ds)
+def Y_long(v0,a): return 2*np.pi*a* np.sum((v0.D)**2 * v0.mesh.ds)
+
 
     
 
