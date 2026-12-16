@@ -14,6 +14,9 @@ def FSGF(X,Y,rs):
 def dG(X,Y,rs):
     return _c2pi/((X-rs[0])**2 + (Y-rs[1])**2)*np.array([X-rs[0],Y-rs[1]])
 
+def PoissonKernel(a,rs,x_s,y_s):
+    return -_c2pi*(a**2-rs[0]**2-rs[1]**2)/(a*((rs[0]-x_s)**2+(rs[1]-y_s)**2))
+
 def ReadPhi(PhiData):
     L = open(PhiData).read().splitlines()
     

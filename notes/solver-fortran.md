@@ -8,8 +8,8 @@
 
 - Compila sin warnings con `ifx -warn all`.
 - `make a.out`. El makefile ya no corre `./a.out` ni `./b.out` automáticamente.
-- El binario que se usa es `bin/a.out` (md5 b7c74da49076a960d235f1ffd196b290).
-  Si se recompila, hay que copiarlo de nuevo a `bin/`.
+- El binario que se usa es `YC/bin/a.out` (md5 b7c74da49076a960d235f1ffd196b290).
+  Si se recompila, hay que copiarlo de nuevo a `YC/bin/`.
 - Verificado: con rs = (0, 0) da φ1(0) = −0.622726, contra (1/2π)·ln a = −0.622618.
 - `a.out` lee todo del directorio actual. Ver `CLAUDE.md`.
 - `SourceData`: solo se lee la primera línea, así que otras líneas no molestan.
@@ -38,3 +38,18 @@ dipolar. Ver `dipolar-cuadrupolar.md`. Puede volver a servir para la cuadrupolar
 
 - `2DPoisson/README`: describe a.out y b.out (b.out lee `PhiData`, es un ejemplo).
 - `2DPoisson/WHAT-GDFIDL-DID-SPIT-OUT`: log de la corrida original de GdfidL.
+
+## Historial
+
+- **11-25:** el solver de Bruns entra al repo (`2DPoisson/`, multigrid + Gauss-Seidel).
+  rs estaba fijo en el código: había que recompilar para cambiarlo.
+- **11-30:** se corrige un error en `BuildPoissonAndSolve`.
+- **12-04:** Claude reescribió `SpecifyPhiAtxy.f90` sin permiso. Se revirtió, y la
+  versión con derivadas quedó aparte (`DerivativeBC/`, después
+  `SpecifyPhiAtxy.f90.claude`). El original se guardó en `.f90.oirg`.
+- **12-04 a 12-09:** la versión del usuario de `SpecifyPhiAtxy.f90` lee rs de
+  `SourceData`: un solo binario sirve para cualquier rs. Se copia a `bin/a.out`.
+- **12-10:** el makefile deja de correr `./a.out` automáticamente. La BC con derivadas
+  queda en pausa.
+- **12-15:** el binario se mueve a `YC/bin/a.out` (mismo md5).
+

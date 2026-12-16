@@ -1,6 +1,7 @@
 import subprocess
 from pathlib import Path
 from dataclasses import dataclass,field
+import json
 
 import numpy as np
 
@@ -9,22 +10,27 @@ import PlotTools as pt
 
 ################ CONSTANTS #######################################
 
-A = 20e-3                   # RADIUS OR GEOMETRICAL SIZE IN METERS
-
 HERE = Path(__file__).resolve().parent
 EXE  = HERE / 'bin' / 'a.out'
 MESHES_DIR = HERE / 'meshes'
-RUNS_DIR = HERE / 'runs'
-RESULTS_DIR = HERE / 'results'
+RUNS_DIR = HERE / 'runs' / 'swipe_b'
+RESULTS_DIR = HERE / 'results' / 'swipe_b'
 DEPTHS = range(3,9)
 
 M_STENCIL = 20
 
-RS_ST = [(0.0,1e-3),(1e-3,0.0)] # EXLUDE rs=(0,0), it's always run
+# RS_ST = [(0.0,1e-3),(0.0,2e-3),
+#          (1e-3,0.0),(2e-3,0.0)]
+# RUNS = {
+#     "rect40x20_50": RS_ST
+# }
+RS_ST = [(0.0,1e-3),(1e-3,0.0)]
 
 RUNS = {
-    "circ20_50": RS_ST,
-    "circ20_70": RS_ST
+    "rect30x20_50": RS_ST,
+    "rect40x20_50": RS_ST,
+    "rect60x20_50": RS_ST,
+    "rect80x20_50": RS_ST
 }
 
 MESH_FILES = ["Gitterfuellung", "EpsData", "ChargeData"]
@@ -36,10 +42,14 @@ class Mesh:
     deep:np.ndarray ; deep_s:np.ndarray
     loops:list
     nx:np.ndarray ; ny:np.ndarray ; ds:np.ndarray
+    a: float ; aspect_ratio: float = None
 
     h:float = field(init=False)
     def __post_init__(self):
         self.h = self.x[1]-self.x[0]
+
+    @property
+    def theta_s(self): return np.atan2(self.y_s,self.x_s)
 
 @dataclass
 class Run:
@@ -117,6 +127,12 @@ def analyze_mesh(mesh_dir):
     x,y = x[:-1],y[:-1]
     _,deep,_ = yc.NodeMasks(mat)
 
+    with open(mesh_dir / 'params.json') as f: p =json.load(f)
+
+    if p['kind']=='circ': a = p['A']; aspect_ratio = None
+    elif p['kind']=='rect': a = min(p['a'],p['b'])/2; aspect_ratio = (abs(p['a']-p['b']))/(p['a']+p['b'])
+    else: raise ValueError(f'Unkown geometry : {p['kind']}')
+
     loops = yc.WallLoops(mat)
     x_s = np.zeros(len(loops[0]))
     y_s = np.zeros(len(loops[0]))
@@ -130,7 +146,7 @@ def analyze_mesh(mesh_dir):
     nx,ny,ds = yc.ContourField(x_s,y_s,M_STENCIL)
 
     return Mesh(x=x,y=y,x_s=x_s,y_s=y_s,deep=deep,
-                deep_s=deep_s,loops=loops,nx=nx,ny=ny,ds=ds)       
+                deep_s=deep_s,loops=loops,nx=nx,ny=ny,ds=ds,a=a,aspect_ratio=aspect_ratio)       
 
 def analyze_potential(run_dir,m):
     run_dir = Path(run_dir).resolve()
@@ -142,11 +158,10 @@ def main():
   
     for mesh in RUNS:
         mesh_dir = MESHES_DIR / mesh
-
         results_dir = RESULTS_DIR / mesh
         results_dir.mkdir(parents=True,exist_ok=True)
         results = results_dir / 'results.txt'
-
+        
         m = analyze_mesh(mesh_dir)
         
         # RS = (0,0)
@@ -154,24 +169,36 @@ def main():
         run_dir = prepare_run(mesh_dir,rs)
         solve(run_dir)
         v0 = analyze_potential(run_dir,m)
-        Y_long = yc.Y_long(v0,A)
+        Y_long = yc.Y_long(v0,m.a)
 
+        figures = results_dir / f'Figures_[{run_name(v0.rs)}]'
+        figures.mkdir(parents=True,exist_ok=True)
         ax = pt.plot_field(v0)
-        ax.figure.savefig(results_dir / f"Field_{run_name(v0.rs)}.png")
+        ax.figure.savefig(figures / f"Field_{run_name(v0.rs)}.png")
         pt.plt.close(ax.figure)
-        
-        lines = [f"Y_long = {Y_long:.10f}", "xs [mm]\tys [mm]\tY_dip"]
+
+        tx = ''
+        if m.aspect_ratio != None: tx = f'\tasp ratio'
+        lines = [f"Y_long = {Y_long:.10f}", f"xs [mm]\tys [mm]{tx}\tY_dip"]
+
         for rs in RUNS[mesh]:
-            run_dir = prepare_run(mesh_dir,rs)
-            solve(run_dir)
-            v = analyze_potential(run_dir,m)
-            Y_dip = yc.Y_dip(v,v0,A)
+            if rs != (0.0,0.0):
+                run_dir = prepare_run(mesh_dir,rs)
+                solve(run_dir)
+                v = analyze_potential(run_dir,m)
+                Y_dip = yc.Y_dip(v,v0,m.a)
 
-            ax = pt.plot_field(v)
-            ax.figure.savefig(results_dir / f"Field_{run_name(v.rs)}.png")
-            pt.plt.close(ax.figure)
+                
+                figures = results_dir / f'Figures_[{run_name(v.rs)}]'
+                figures.mkdir(parents=True,exist_ok=True)
+                ax = pt.plot_field(v)
+                ax.figure.savefig(figures / f"Field_{run_name(v.rs)}.png")
+                pt.plt.close(ax.figure)
 
-            lines.append(f"{rs[0]*1e3:.3f}\t{rs[1]*1e3:.3f}\t{Y_dip:.10f}")
+
+                text = ''
+                if m.aspect_ratio != None: text = f'\t{m.aspect_ratio:.3f}'
+                lines.append(f"{rs[0]*1e3:.3f}\t{rs[1]*1e3:.3f}{text}\t{Y_dip:.10f}")
         results.write_text('\n'.join(lines)+'\n')
 
 if __name__ == "__main__":
