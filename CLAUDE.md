@@ -23,12 +23,13 @@ el solver Fortran de `2DPoisson/`.
 | Ruta | Qué es |
 |---|---|
 | `2DPoisson/` | Solver Fortran (Bruns). `make a.out` con Intel `ifx` (`/opt/intel/oneapi/compiler/2026.2/bin/ifx`, no está en el PATH). |
-| `YC/` | Pipeline en Python: `main.py` (clases `Mesh` y `Run`, `main()`), `YokoyaCoefficients.py` (librería), `PlotTools.py` (gráficos), `test.ipynb`. `python main.py` corre todo. |
+| `YC/` | Pipeline en Python: `main.py` (clases `Mesh` y `Run`, `main()`, bloques de `RUNS` predefinidos para descomentar), `YokoyaCoefficients.py` (librería), `PlotTools.py` (gráficos), notebooks `test.ipynb`, `circ.ipynb` y `rect.ipynb`. `python main.py` corre todo. |
 | `YC/bin/a.out` | El binario que usa el pipeline (`EXE`). Solo con la función de Green (ver `notes/solver-fortran.md`). |
 | `YC/meshgen/` | `make_meshes.sh` (GdfidL → mallas, `circ:A:H` y `rect:a:b:H`), `circ.gdf`, `rect.gdf`, `EpsData`, `ChargeData`. |
 | `YC/meshes/circ<A mm>_<H µm>/`, `YC/meshes/rect<a mm>x<b mm>_<H µm>/` | Una malla por geometría y paso: `Gitterfuellung`, `EpsData`, `ChargeData`, `gdfidl.log`, `params.json` (tipo y medidas en metros). |
-| `YC/runs/<malla>/rs_<xs>_<ys>/` | Una corrida de `a.out` por rs (symlinks a la malla, `SourceData`, `PhiData`). |
-| `YC/results/<malla>/` | Salida de `main()`: `results.txt` (`Y_long = …`, después `xs [mm]  ys [mm]  Y_dip`) y `Field_<run_name>.png`. |
+| `YC/meshes/` (hoy) | `circ20_50`, `circ20_70`, `rect30x20_50`, `rect40x20_50`, `rect60x20_50`, `rect80x20_50`. |
+| `YC/runs/<barrido>/<malla>/rs_<xs>_<ys>/` | Una corrida de `a.out` por rs (symlinks a la malla, `SourceData`, `PhiData`). `<barrido>` = `swipe` (`RUNS_DIR`) o `swipe_b`. `runs/circ20_*/` son las del 12-15. |
+| `YC/results/<barrido>/<malla>/` | Salida de `main()`: `results.txt` (`Y_long = …`, después `xs [mm]  ys [mm]  [asp ratio]  Y_dip`) y `Figures_[<run_name>]/Field_<run_name>.png`. `results/swipe_b/results.txt` junta todas las mallas del barrido en relación de aspecto. |
 | `FortranOldModule/`, `trash/` | Material viejo. |
 | `Conversation_Claude_2026-12-04.pdf` | Primera sesión con Claude (revisión del método). Fuente de `notes/historial.md`. |
 
@@ -50,14 +51,22 @@ el solver Fortran de `2DPoisson/`.
   componentes, `DEPTHS = range(3, 9)`) y ∇g_s se suma exacto en r_k (en `Run`).
 - Indexado: `Phi[j, i]`. Las coordenadas de `PhiData` son `Xp[:-1]` y `Yp[:-1]` de
   `ReadGrid`. `WallLoops` devuelve nodos (j, i) recorridos con el vacío a la
-  izquierda, así que la normal saliente es n̂ = (t_y, −t_x).
+  izquierda, así que la normal saliente es n̂ = (t_y, −t_x). El vacío no está
+  centrado en el array: en `rect40x20_50` el espejo en x es i ↔ 902 − i, no `[::-1]`.
+- **Normalización (escala a):** una sola para todos los factores, el radio de la
+  cámara redonda de referencia. Círculo: A. Rectángulo: la semi-apertura vertical
+  b/2 (Yokoya, PAC 1993); `analyze_mesh` usa `min(a, b)/2` desde `params.json`.
 - Tangente con stencil ancho (m = 20) y ds = |Δr_k · t̂_k| proyectado. Sin proyectar,
   el staircase mide 8a = 1.273·2πa.
 - Y_long = 2πa ∮ ds D(s; 0)².
 - Y_dip (aproximación lineal en rs, acordada con el supervisor):
   Y_dip ≈ (πa³/|rs|²) Σ_k ds_k (D_k(rs) − D_k(0))².
   Restar nodo a nodo con el D(0) **numérico** de la misma malla.
-- Y_quad: necesita el término de segundo orden en rs. Pendiente.
+- Y_quad: pendiente. Camino propuesto: un solve extra con BC = D(s; 0) en la pared
+  (extensión armónica H), Y_quad,y = −πa³·∂²_y H(0), e Y_quad,x = −Y_quad,y en
+  cualquier geometría. Ver `notes/dipolar-cuadrupolar.md`.
+- Chequeos sin solución exacta (cualquier geometría): ∮h·D(s; rs) ds = −h(rs) para
+  h armónica (h = 1 da Gauss, ∮D = −1), D < 0 y reciprocidad φ1_0(rs) = φ1_rs(0).
 
 ## Valores de referencia (círculo, a = 20 mm; h = 50 µm salvo que se indique otra cosa)
 
@@ -69,6 +78,21 @@ el solver Fortran de `2DPoisson/`.
   circ20_50: Y_long = 0.99610, Y_dip = 0.99995. circ20_70: Y_long = 0.99544,
   Y_dip = 0.99976. Y_dip,x = Y_dip,y porque la malla es simétrica ante x ↔ y.
   Ver `notes/derivada-normal.md`. La evolución completa está en `notes/historial.md`.
+- El 0.99995 es una compensación: el barrido en rs da un error de **−0.255 %
+  constante** en Y_dip (y −0.39 % en Y_long, por un déficit de carga del 0.24 %).
+
+## Valores de referencia (rectángulo w × h, b = h/2 = 10 mm, h_malla = 50 µm)
+
+- Exactos: series en sech²/csch² (`notes/dipolar-cuadrupolar.md`), con referencia
+  también a rs finito. Placas paralelas: Y_long = 1, Y_dip,x = π²/24 = 0.41123,
+  Y_dip,y = π²/12 = 0.82247, Y_quad,y = −Y_quad,x = π²/24. Cuadrado: Y_long = 1,
+  Y_dip,x = Y_dip,y = 0.85940.
+- w/h = 2 (`rect40x20_50`), rs = 1 mm: Y_long = 0.97630 (exacto 0.97662),
+  Y_dip,x = 0.39906 (0.39957 a rs finito; 0.40064 a rs → 0), Y_dip,y = 0.83086
+  (0.83143 a rs finito; 0.82232 a rs → 0). Errores a rs finito: −0.07 % (y),
+  −0.11 % a −0.16 % (x) en las cuatro relaciones de aspecto.
+- A rs = 1 mm la corrección finita es ~1 %, porque q = rs/b = 0.1: para dar
+  Y_dip(rs → 0) hay que extrapolar en rs² o comparar con la serie a rs finito.
 
 ## Notas por frente (`notes/`)
 
@@ -77,8 +101,12 @@ actualizar el estado y agregar la entrada al historial de la nota y a `historial
 
 - `historial.md`: cronología general del proyecto, evolución de los resultados y
   las ideas descartadas. El usuario la va a usar para la presentación final.
-- `pipeline.md`: estado de `YC/main.py`.
-- `derivada-normal.md`: cómo calcular D_k bien (staircase, extrapolación).
-- `dipolar-cuadrupolar.md`: física de los coeficientes transversales.
+- `pipeline.md`: estado de `YC/main.py`, `PlotTools.py` y los notebooks (cacheo
+  del kernel, `main.X = ...` para cambiar constantes de módulo, asimetría de
+  `streamplot`).
+- `derivada-normal.md`: cómo calcular D_k bien (staircase, extrapolación, normales,
+  chequeos físicos).
+- `dipolar-cuadrupolar.md`: física de los coeficientes transversales,
+  normalización, identidades exactas y series del rectángulo.
 - `meshgen.md`: GdfidL, `make_meshes.sh`, `circ.gdf` / `rect.gdf` y `params.json`.
 - `solver-fortran.md`: `SpecifyPhiAtxy`, `SourceData` y la versión con condiciones de borde en derivadas.

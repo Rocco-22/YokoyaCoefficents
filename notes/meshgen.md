@@ -76,27 +76,28 @@ GD1=/ruta/a/gd1 FORCE=1 MARGIN=4 ./make_meshes.sh ...         # opciones
 - La celda i va del plano x(i) al x(i+1). GdfidL pone el plano 1 en `pxlow` y agrega
   el plano 0 un paso afuera.
 
-## Estado (2026-12-16)
+## Estado (2026-12-17)
 
 | Malla | Nodos | Notas |
 |---|---|---|
 | `circ20_50` | 841 × 841 | A = 20 mm, h = 50 µm |
 | `circ20_70` | 601 × 601 | A = 20 mm, h = 70 µm |
-| `rect40x20_500` | 181 × 141 | 40 × 20 mm, h = 500 µm, `MARGIN=50`. De prueba |
+| `rect30x20_50` | 701 × 501 | 30 × 20 mm, h = 50 µm, `MARGIN=50` |
+| `rect40x20_50` | 901 × 501 | 40 × 20 mm, h = 50 µm, `MARGIN=50` |
+| `rect60x20_50` | 1301 × 501 | 60 × 20 mm, h = 50 µm, `MARGIN=50` |
+| `rect80x20_50` | 1701 × 501 | 80 × 20 mm, h = 50 µm, `MARGIN=50` |
 
-- Las tres pasan la verificación.
-- **El pipeline corre sobre el rectángulo** (prueba en el scratchpad, 12-16):
-  `analyze_mesh`, `a.out` y `analyze_potential` sin errores, 0.2 s por corrida.
-  Pero aparecen dos problemas del pipeline (no de la malla):
-  - **Esquinas:** la tangente con stencil m = 20 las redondea. Σds = 113.3 mm contra
-    120, ∮D ds = −0.975, ∮x·D ds = −0.933 mm con rs = (1 mm, 0) (exactos: −1 y
-    −1 mm). Los 4 nodos de esquina son metal profundo (`deep_s = 4`). En una pared
-    recta alineada con la grilla la normal es exacta: hace falta tratar las esquinas
-    (m adaptativo o normales desde el borde del staircase). En una esquina convexa
-    de 90° D → 0 (E ∝ r), así que la zona pesa poco.
-  - **Normalización:** `A` es global en `main.py` (Y_long da 1.90 con A = 20 mm y
-    0.950 con b/2 = 10 mm). Con `params.json` se puede pasar a ser por malla; en el
-    rectángulo la convención de Yokoya es el semi-alto b/2.
+- La malla de prueba `rect40x20_500` (h = 500 µm, 12-16) ya no está en `meshes/`.
+- **Centrado del rectángulo:** el vacío de `rect40x20_50` va de las columnas 51 a 851
+  (x = −20.0 a +20.0 mm exactos), con centro en el índice 451 de 901. La grilla
+  tiene un plano de más del lado negativo (Xp de −22.55 a +22.5 mm), así que el
+  espejo en x es i ↔ 902 − i, no `[::-1]`.
+- **Normalización:** ya es por malla, desde `params.json` (ver `pipeline.md` y
+  `dipolar-cuadrupolar.md`).
+- **Esquinas:** con h = 500 µm el stencil m = 20 las redondeaba (Σds = 113.3 mm
+  contra 120, ∮D = −0.975). Con h = 50 µm los resultados quedan a < 0.2 % de la
+  serie exacta. Ver `derivada-normal.md`.
+- `MARGIN=50` es más de lo necesario (con 2–4 alcanza), pero solo agranda la grilla.
 - Pendiente: mallas más finas para el estudio de convergencia (h = 25 µm, …; con
   2.1·A/H entero en el círculo y a/H, b/H enteros en el rectángulo).
 
@@ -112,3 +113,6 @@ GD1=/ruta/a/gd1 FORCE=1 MARGIN=4 ./make_meshes.sh ...         # opciones
   `rect.gdf`. Cada malla lleva `params.json` (tipo y medidas) y se verifica al
   generarse. Primera malla rectangular, `rect40x20_500`, con el GdfidL real: paredes
   exactas. Prueba del pipeline sobre ella: problemas de esquinas y de normalización.
+- **12-16/17:** mallas rectangulares con h = 50 µm y b = 20 mm: `rect30x20_50`,
+  `rect40x20_50`, `rect60x20_50` y `rect80x20_50` (w/h = 1.5, 2, 3, 4). Se verifica
+  que el vacío está centrado y que φ1 es simétrico en x hasta ~10⁻¹⁰.

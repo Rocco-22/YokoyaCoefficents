@@ -99,6 +99,46 @@ escuetas. El detalle técnico de cada frente está en su nota. Esta es la vista 
 - **Resultados:** ver la tabla de abajo. Y_dip,x = Y_dip,y exacto, porque la malla
   es simétrica ante x ↔ y: φ(1, 0) = φ(0, 1)ᵀ hasta 2·10⁻¹⁵.
 
+### 2026-12-16: chequeos físicos, rectángulos y normalización
+- **Interpretación física:** D = σ/λ es la carga inducida (y la corriente imagen):
+  negativa e integra −1. Y_long son las pérdidas óhmicas de la corriente imagen.
+- **Identidades exactas para cualquier geometría:** ∮h·D ds = −h(rs) para toda h
+  armónica. Con la extensión armónica H de D(s; 0): Y_long = −2πa·H(0) e
+  Y_quad,y = −πa³·∂²_yH(0). De ahí, Y_quad,x = −Y_quad,y siempre, e Y_quad con un
+  solo solve extra.
+- **Chequeos sobre el círculo:** Gauss (−0.9976), momentos dipolar y cuadrupolar
+  (0.15 % bajos), D < 0, reciprocidad de φ1 exacta, D contra Poisson (2.1 % rms,
+  +0.13 % de sesgo).
+- **Diagnóstico del error:** el −0.39 % de Y_long es un déficit de carga del
+  0.24 %, que viene de que la capa límite del staircase no decayó del todo a 3h. El
+  Y_dip ≈ 1.0000 es una compensación: el error real es −0.26 %. Criterio nuevo para
+  `DEPTHS`: minimizar |∮D + 1|.
+- **Normales:** δθ ≈ 1° con m = 20. δθ ∝ 1/m, no mejora con h. En D el efecto es de
+  segundo orden (δθ²/2).
+- **Mallas rectangulares:** `make_meshes.sh` unificado (`circ:A:H`,
+  `rect:a:b:H`), `circ.gdf` y `rect.gdf`, y `params.json` en cada malla. Primera
+  malla con GdfidL real (`rect40x20_500`, de prueba): paredes exactas.
+- **Normalización:** referencia de Yokoya (PAC 1993): todos los factores se
+  normalizan con la cámara redonda de radio igual a la semi-apertura vertical b/2.
+  `analyze_mesh` lee la escala de `params.json`.
+- **Solución exacta del rectángulo** en series (sech², csch²) para Y_long,
+  Y_dip,x, Y_dip,y e Y_quad. Reproduce las placas paralelas (π²/24, π²/12) y da
+  Y_long = 1 en el cuadrado.
+- **Barrido en rs del círculo:** el error de Y_dip es −0.255 % constante entre
+  0.28 y 2.5 mm. No es ruido amplificado por 1/rs².
+- La asimetría de las figuras con offset vertical es un artefacto de `streamplot`:
+  φ1 es simétrico hasta 10⁻¹⁰.
+
+### 2026-12-17: rectángulos con h = 50 µm
+- Cuatro relaciones de aspecto (30, 40, 60 y 80 × 20 mm). Contra las series exactas:
+  Y_long a −0.03 % / −0.06 %, Y_dip,y a −0.07 % e Y_dip,x a −0.11 % / −0.16 %
+  (comparando a rs finito). Mejor que el círculo, porque las paredes están alineadas
+  con la grilla.
+- El +1 % aparente de Y_dip,y contra el valor a rs → 0 es la corrección finita
+  O(q²), con q = rs/(b/2) = 0.1. La serie a rs finito la reproduce.
+- Notebooks: el kernel cachea `main.py`, y las constantes de módulo se cambian con
+  `main.X = ...`.
+
 ## Evolución de los resultados (círculo, a = 20 mm, rs = 1 mm)
 
 Exactos: Y_long = 1, Y_dip = 1/(1 − q²) = 1.00251.
@@ -114,6 +154,23 @@ Exactos: Y_long = 1, Y_dip = 1/(1 − q²) = 1.00251.
 | 12-15 | **final:** componentes de ∇φ1, abscisa real, g_s exacto | circ20_50 | **0.99610** | **0.99995** |
 | 12-15 | final | circ20_70 | 0.99544 | 0.99976 |
 
+El Y_dip final está cerca de 1.0000 por compensación: el error real del método es
+−0.26 % (barrido en rs del 12-16: −0.255 % constante).
+
+## Resultados en rectángulos (b = 20 mm, h = 50 µm, rs = 1 mm, 12-17)
+
+Exactos: series del 12-16 (Y_dip a rs finito). Ver `dipolar-cuadrupolar.md`.
+
+| malla | w/h | Y_long (exacto) | Y_dip,x (exacto) | Y_dip,y (exacto) |
+|---|---|---|---|---|
+| rect30x20_50 | 1.5 | 0.94403 (0.94455) | 0.42945 (0.43015) | 0.83064 (0.83125) |
+| rect40x20_50 | 2 | 0.97630 (0.97662) | 0.39906 (0.39957) | 0.83086 (0.83143) |
+| rect60x20_50 | 3 | 0.99772 (0.99797) | 0.40789 (0.40833) | 0.83095 (0.83152) |
+| rect80x20_50 | 4 | 0.99962 (0.99987) | 0.40948 (0.40992) | 0.83096 (0.83153) |
+
+Con h = 500 µm (`rect40x20_500`, 12-16) los errores eran −2.7 %, −9.4 % y −3.8 %,
+por las esquinas.
+
 ## Ideas probadas y descartadas (o en pausa)
 
 | Idea | Qué pasó |
@@ -127,10 +184,14 @@ Exactos: Y_long = 1, Y_dip = 1/(1 − q²) = 1.00251.
 | D(0) analítico en Y_dip | El error del staircase se amplifica por 1/rs²: 11.06 (12-10). |
 | BC con derivadas respecto de rs en el solver | En pausa por la aproximación lineal (12-10). Puede servir para Y_quad. |
 | Cachear D en `Dn.npy` | Descartado (12-15): no ahorra tiempo y queda desactualizado. |
+| Normalizar el rectángulo con el lado completo o por dirección de rs (`obtain_param`) | Descartado (12-16): Yokoya usa una sola escala, la semi-apertura vertical. |
 
-## Pendiente (al 2026-12-15)
+## Pendiente (al 2026-12-17)
 
-- Convergencia en h con más mallas (Richardson).
-- Sensibilidad a `DEPTHS` y a `M_STENCIL`.
-- Y_quad.
-- Geometrías no circulares (elipse, rectángulo, cámara plana: valores de Yokoya).
+- Convergencia en h con más mallas (Richardson; esperar p ≈ 1; fijar m·h, no m).
+- Sensibilidad a `DEPTHS` (criterio |∮D + 1|) y a `M_STENCIL`.
+- Y_quad: un solve extra con BC = D(s; 0). Validar con el círculo (0) y la serie del
+  rectángulo.
+- Dar Y_dip a rs → 0 en los rectángulos (extrapolar en rs² o restar la corrección
+  exacta).
+- Otras geometrías (elipse).

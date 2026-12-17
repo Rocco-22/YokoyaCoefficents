@@ -2,6 +2,7 @@ import subprocess
 from pathlib import Path
 from dataclasses import dataclass,field
 import json
+import warnings
 
 import numpy as np
 
@@ -13,27 +14,51 @@ import PlotTools as pt
 HERE = Path(__file__).resolve().parent
 EXE  = HERE / 'bin' / 'a.out'
 MESHES_DIR = HERE / 'meshes'
-RUNS_DIR = HERE / 'runs' / 'swipe_b'
-RESULTS_DIR = HERE / 'results' / 'swipe_b'
-DEPTHS = range(3,9)
+RUNS_DIR = HERE / 'runs' / 'swipe'
+RESULTS_DIR = HERE / 'results' / 'swipe'
+MESH_FILES = ["Gitterfuellung", "EpsData", "ChargeData"]
 
-M_STENCIL = 20
 
+
+M_STENCIL = 20 ; DEPTHS = range(3,9)
+
+
+#---------- CIRCULAR ------------
+# RS_ST = [(0.0,1e-3),(1e-3,0.0)]
+
+# RUNS = {
+#     "circ20_50": RS_ST,
+#     "circ20_70": RS_ST
+#}
+#------ CIRCULAR RS SWIPE -------
+# RS_ST = [(0.0,rs) for rs in np.linspace(0.0,2.5e-3,10)]
+
+# RUNS = {
+#     "circ20_50": RS_ST
+#}
+#--------- RECTANGULAR ----------
 # RS_ST = [(0.0,1e-3),(0.0,2e-3),
 #          (1e-3,0.0),(2e-3,0.0)]
 # RUNS = {
 #     "rect40x20_50": RS_ST
 # }
-RS_ST = [(0.0,1e-3),(1e-3,0.0)]
+#------- RECTANG RS SWIPE -------
+# RS_ST = [(0.0,1e-3),(0.0,2e-3),
+#          (1e-3,0.0),(2e-3,0.0)]
 
-RUNS = {
-    "rect30x20_50": RS_ST,
-    "rect40x20_50": RS_ST,
-    "rect60x20_50": RS_ST,
-    "rect80x20_50": RS_ST
-}
+# RUNS = {
+#     "rect40x20_50": RS_ST
+# }
+#----- SWIPE RECT ASP RATIO -----
+# RS_ST = [(0.0,1e-3),(1e-3,0.0)]
 
-MESH_FILES = ["Gitterfuellung", "EpsData", "ChargeData"]
+# RUNS = {
+#     "rect30x20_50": RS_ST,
+#     "rect40x20_50": RS_ST,
+#     "rect60x20_50": RS_ST,
+#     "rect80x20_50": RS_ST
+# }
+
 
 @dataclass
 class Mesh:
@@ -131,7 +156,10 @@ def analyze_mesh(mesh_dir):
 
     if p['kind']=='circ': a = p['A']; aspect_ratio = None
     elif p['kind']=='rect': a = min(p['a'],p['b'])/2; aspect_ratio = (abs(p['a']-p['b']))/(p['a']+p['b'])
-    else: raise ValueError(f'Unkown geometry : {p['kind']}')
+    else: 
+        warnings.warn(f'Unkown geometry : {p['kind']}. Assumed to be circular-like.')
+        a = p[list(p)[1]]
+        if type(a) != float: raise ValueError('Unable to found a real radious.')
 
     loops = yc.WallLoops(mat)
     x_s = np.zeros(len(loops[0]))
@@ -155,7 +183,8 @@ def analyze_potential(run_dir,m):
     return Run(m,rs,phi)
     
 def main():
-  
+    # general_results = RESULTS_DIR / 'results.txt'
+    # general = ['asp rat\txs [mm]\tys [mm]\tY_long\t\t\tY_dip']
     for mesh in RUNS:
         mesh_dir = MESHES_DIR / mesh
         results_dir = RESULTS_DIR / mesh
@@ -199,8 +228,9 @@ def main():
                 text = ''
                 if m.aspect_ratio != None: text = f'\t{m.aspect_ratio:.3f}'
                 lines.append(f"{rs[0]*1e3:.3f}\t{rs[1]*1e3:.3f}{text}\t{Y_dip:.10f}")
+                #general.append(f'{m.aspect_ratio:.3f}\t{v.rs[0]:.3f}\t{v.rs[1]:.3f}\t{Y_long:.10f}\t{Y_dip:.10f}')
         results.write_text('\n'.join(lines)+'\n')
-
+    #general_results.write_text('\n'.join(general)+'\n')
 if __name__ == "__main__":
     pt.plt.matplotlib.use('Agg')
     main()
